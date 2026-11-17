@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 
 interface AccessibleControl {
-  button: HTMLButtonElement;
+  element: HTMLElement;
   destroy: () => void;
 }
 
@@ -39,25 +39,51 @@ export function registerAccessibleControl(
   button.setAttribute("aria-label", label);
   button.title = label;
   button.addEventListener("click", activate);
-  layer().append(button);
+  registerMirror(scene, object, button);
+}
+
+/** Mirrors a canvas slider with native range semantics and keyboard controls. */
+export function registerAccessibleSlider(
+  scene: Phaser.Scene,
+  object: BoundsObject,
+  label: string,
+  value: number,
+  onChange: (value: number) => void
+): void {
+  if (controls.has(object) || typeof document === "undefined") return;
+  const input = document.createElement("input");
+  input.type = "range";
+  input.className = "mowerboy-a11y-control";
+  input.setAttribute("aria-label", label);
+  input.title = label;
+  input.min = "0";
+  input.max = "100";
+  input.step = "10";
+  input.value = `${Math.round(value * 100)}`;
+  input.addEventListener("input", () => onChange(Number(input.value) / 100));
+  registerMirror(scene, object, input);
+}
+
+function registerMirror(scene: Phaser.Scene, object: BoundsObject, element: HTMLElement): void {
+  layer().append(element);
   let destroyed = false;
   const sync = () => {
     if (!object.active) return;
     const bounds = object.getBounds();
-    button.style.left = `${Math.round(bounds.x)}px`;
-    button.style.top = `${Math.round(bounds.y)}px`;
-    button.style.width = `${Math.max(44, Math.round(bounds.width))}px`;
-    button.style.height = `${Math.max(44, Math.round(bounds.height))}px`;
+    element.style.left = `${Math.round(bounds.x)}px`;
+    element.style.top = `${Math.round(bounds.y)}px`;
+    element.style.width = `${Math.max(44, Math.round(bounds.width))}px`;
+    element.style.height = `${Math.max(44, Math.round(bounds.height))}px`;
   };
   scene.events.on(Phaser.Scenes.Events.POST_UPDATE, sync);
-  const record: AccessibleControl = { button, destroy: () => undefined };
+  const record: AccessibleControl = { element, destroy: () => undefined };
   const destroy = () => {
     if (destroyed) return;
     destroyed = true;
     scene.events.off(Phaser.Scenes.Events.POST_UPDATE, sync);
     scene.events.off(Phaser.Scenes.Events.SHUTDOWN, destroy);
     object.off(Phaser.GameObjects.Events.DESTROY, destroy);
-    button.remove();
+    element.remove();
     controls.delete(object);
     sceneControls.get(scene)?.delete(record);
   };
@@ -82,8 +108,8 @@ export function clearSceneAccessibleControls(scene: Phaser.Scene): void {
 export function setAccessibleLabel(object: Phaser.GameObjects.GameObject, label: string): void {
   const control = controls.get(object);
   if (!control) return;
-  control.button.setAttribute("aria-label", label);
-  control.button.title = label;
+  control.element.setAttribute("aria-label", label);
+  control.element.title = label;
 }
 
 export function announce(message: string): void {

@@ -43,7 +43,7 @@ interface Window {
       audio: { state: string; persistentSources: number };
       resources: { dynamicTextures: number; activeCameras: number };
       render: { machineTexture: string | null; propKinds: string[] };
-      ui: { galleryIndex: number | null; scrollOffset: number | null };
+      ui: { galleryIndex: number | null; scrollOffset: number | null; moreBelow: boolean };
       flags: { paused: boolean; tutorial: boolean; helperOn: boolean; celebrated: boolean };
     };
   };

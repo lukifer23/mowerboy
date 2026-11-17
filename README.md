@@ -89,7 +89,7 @@ Parent keys on a computer: **WASD** or arrows.
 |---|---|
 | `npm start` | Production gateway, browser host dashboard, LAN URLs, QR, health check, and stale-build detection |
 | `npm test` | Unit tests |
-| `npm run test:e2e` | 47 passing Chrome checks: tutorials, touch/resize, controls, accessibility mirrors, concurrent cold starts, galleries, continuity, production art, and every yard/room startup |
+| `npm run test:e2e` | 48 passing Chrome checks: tutorial announcements, touch/resize, controls, accessibility mirrors and sliders, concurrent cold starts, galleries, continuity, production art, and every yard/room startup |
 | `npm run test:gateway` | Isolated production-host health, release, and static-route smoke test |
 | `npm run test:sw-upgrade` | Exercises the real worker code through promotion, interrupted/corrupt staging, quota isolation, rollback, pruning, and active-only fetches |
 | `npm run test:offline` | Serves the existing production build, disables networking, and proves both activities reopen with their real cached machine art; run `npm run build` first when invoking it alone |
@@ -98,7 +98,7 @@ Parent keys on a computer: **WASD** or arrows.
 | `npm run test:fold -- --url=… --drag=x1,y1,x2,y2` | Attach to an existing Fold Chrome tab for a physical-device touch/screenshot check; never opens a browser |
 | `npm run build` | Production build |
 | `npm run serve` | Build, then LAN preview |
-| `npm run verify` | Catalog/release manifests, service-worker upgrade tests, typecheck, production build, 95 unit tests, 47 browser checks, gateway smoke, and production-offline replay |
+| `npm run verify` | Catalog/release manifests, service-worker upgrade tests, typecheck, production build, 95 unit tests, 48 browser checks, gateway smoke, and production-offline replay |
 
 `.github/workflows/ci.yml` runs build/unit/gateway/worker checks on Ubuntu, Windows, and macOS, a cross-OS release-ID/inventory comparison, plus the Chrome production and exact offline-release gates on Ubuntu for pushes and pull requests to `main`. Current run IDs and dated results live only in [`docs/QA.md`](docs/QA.md). Soak, gameplay-scale visual review, and physical/manual acceptance remain separate gates.
 

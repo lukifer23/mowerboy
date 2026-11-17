@@ -59,6 +59,7 @@ if (new URLSearchParams(window.location.search).get("test") === "1") {
       ui: {
         galleryIndex: typeof scene?.index === "number" ? scene.index : null,
         scrollOffset: typeof scene?.scroll === "number" ? scene.scroll : null,
+        moreBelow: Boolean((scene?.moreHint as { visible?: boolean } | undefined)?.visible),
       },
       flags: {
         paused: Boolean(scene?.paused),

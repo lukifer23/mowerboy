@@ -131,15 +131,31 @@ test("both tutorials survive live orientation changes and keep Play reachable",a
   ] as const){
     await saveAndBoot(page,patch,url,scene);
     expect((await page.evaluate(()=>window.__MOWERBOY_TEST__!.snapshot())).flags.tutorial).toBe(true);
+    await expect(page.locator(".mowerboy-live-region")).toHaveText(scene==="play"?"Hold the grass.":"Hold the floor.");
     await page.setViewportSize({width:844,height:390});
     const play=page.getByRole("button",{name:"Play",exact:true});
     const box=await play.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.y).toBeGreaterThanOrEqual(0);
     expect(box!.x+box!.width).toBeLessThanOrEqual(844);expect(box!.y+box!.height).toBeLessThanOrEqual(390);
-    await play.press("Enter");await play.press("Enter");await play.press("Enter");
+    await play.press("Enter");
+    await expect(page.locator(".mowerboy-live-region")).toHaveText(scene==="play"?"The mower follows.":"The vacuum follows.");
+    await play.press("Enter");await play.press("Enter");
     await expect.poll(async()=>page.evaluate(()=>window.__MOWERBOY_TEST__!.snapshot().flags.tutorial)).toBe(false);
   }
+});
+
+test("Settings volume controls expose native slider semantics",async({page})=>{
+  await boot(page,"/?test=1&screen=settings","settings");
+  expect((await page.evaluate(()=>window.__MOWERBOY_TEST__!.snapshot())).ui.moreBelow).toBe(true);
+  const master=page.getByRole("slider",{name:"All sound"});
+  await expect(master).toHaveValue("0");
+  await master.focus();
+  await master.press("ArrowRight");
+  await expect(master).toHaveValue("10");
+  await expect.poll(async()=>page.evaluate(()=>JSON.parse(localStorage.getItem("mowerboy-save-v1")!).volumes.master)).toBe(.1);
+  await page.mouse.wheel(0,2_000);
+  await expect.poll(async()=>page.evaluate(()=>window.__MOWERBOY_TEST__!.snapshot().ui.moreBelow)).toBe(false);
 });
 
 test("normal motion and Calm Motion are both exercised",async({page})=>{

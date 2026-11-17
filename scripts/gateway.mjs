@@ -10,6 +10,7 @@ import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { extname, relative, resolve, sep } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { npmChildEnv } from "./npm-child-env.mjs";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const dist = resolve(root, "dist");
@@ -135,7 +136,7 @@ function qrSvg(value) {
 async function hashInputs(){const hash=createHash("sha256"),items=["src","public","scripts","index.html","package.json","package-lock.json","tsconfig.json","vite.config.ts","playwright.config.ts"];const files=[];for(const item of items){const path=resolve(root,item);if(existsSync(path))files.push(...await collect(path));}for(const path of files.sort()){hash.update(relative(root,path));hash.update(await readFile(path));}return hash.digest("hex");}
 async function dependencyFingerprint(){const hash=createHash("sha256");hash.update(await readFile(resolve(root,"package-lock.json")));hash.update(`\nnode=${process.versions.node}\nmodules=${process.versions.modules}\nplatform=${process.platform}\narch=${process.arch}`);return hash.digest("hex");}
 async function collect(path){const info=await stat(path);if(info.isFile())return[path];const out=[];for(const entry of await readdir(path))out.push(...await collect(resolve(path,entry)));return out;}
-function run(command,args){return new Promise((ok,bad)=>{const child=spawn(command,args,{cwd:root,stdio:"inherit",shell:process.platform==="win32"});child.on("error",bad);child.on("exit",code=>code===0?ok():bad(new Error(`Setup stopped with code ${code}.`)));});}
+function run(command,args){return new Promise((ok,bad)=>{const child=spawn(command,args,{cwd:root,env:npmChildEnv(),stdio:"inherit",shell:process.platform==="win32"});child.on("error",bad);child.on("exit",code=>code===0?ok():bad(new Error(`Setup stopped with code ${code}.`)));});}
 function openBrowser(url){const spec=process.platform==="win32"?["cmd.exe",["/d","/s","/c","start","",url]]:process.platform==="darwin"?["open",[url]]:["xdg-open",[url]];const child=spawn(spec[0],spec[1],{detached:true,stdio:"ignore"});child.unref();}
 function json(res,status,value){res.writeHead(status,{"content-type":"application/json","cache-control":"no-store"});res.end(JSON.stringify(value));}
 function html(res,value){res.writeHead(200,{"content-type":"text/html; charset=utf-8","cache-control":"no-store"});res.end(value);}

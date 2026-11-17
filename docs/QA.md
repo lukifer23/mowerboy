@@ -1,6 +1,6 @@
 # Browser, Fold, and touch verification
 
-Updated: 2026-09-01
+Updated: 2026-11-16
 
 This is the evidence ledger for the web/touch release pass. A green automated check is not treated as physical-device, listening, Windows-host, or parent acceptance.
 
@@ -9,16 +9,16 @@ This is the evidence ledger for the web/touch release pass. A green automated ch
 | Gate | Result |
 |---|---|
 | TypeScript | `npx tsc --noEmit` passes |
-| Deterministic verification | Full isolated `npm run verify` passed on commit `d4e002e`: production build, 95 unit checks, gateway smoke, 2 worker tests, 47 browser checks, and exact-offline Mow/Vacuum replay. |
+| Deterministic verification | Full `npm run verify` passed on the 2026-11-16 hardening tree: production build, 95 unit checks, isolated gateway smoke, 4 worker tests, 48 browser checks, and exact-offline Mow/Vacuum replay. |
 | Repository CI | [Run 33563754737](https://github.com/lukifer23/mowerboy/actions/runs/33563754737) passed commit `d4e002e` on 2026-09-01: build, unit, gateway, and worker-upgrade gates on Ubuntu, Windows, and macOS; cross-OS release inventory consistency; Chrome production flows; and exact offline Mow/Vacuum replay. Soak, visual review, and physical/human acceptance remain separate gates. |
 | Unit/content | 95 Vitest tests pass in 13 files, including swept movement, incremental growth, material-aware audio, and monotonic Finish timing |
-| Browser touch/content | 47 checks pass in installed Chrome; 68 intentional project skips keep heavyweight matrices single-run; includes two simultaneous cold clients, exact resize control counts, room/pad controls, Safe Home announcements, tutorial relayout, and normal/Calm Motion |
-| Production build | Vite 8.2.2 build passes; 59 canonical production assets validate at 15.46 MiB; release `c9d1bb05dc2740bc` contains 67 files at 16.79 MiB |
-| Service-worker upgrade | Real worker code passes deterministic V1→V2 promotion, optional-pack quota isolation, interrupted/corrupt staging, rollback, third-release pruning, integrity inventory, and active-only fetch tests |
+| Browser touch/content | 48 checks pass in installed Chrome; 72 intentional project skips keep heavyweight matrices single-run; includes two simultaneous cold clients, exact resize control counts, room/pad controls, Safe Home and tutorial announcements, native Settings sliders, live More-below state, tutorial relayout, and normal/Calm Motion |
+| Production build | Vite 8.3.5 build passes; 59 canonical production assets validate at 15.46 MiB; release `792df208d2a74e02` contains 67 files at 16.79 MiB |
+| Service-worker upgrade | Four real-worker checks pass: deterministic V1→V2 promotion, optional-pack quota isolation, interrupted/corrupt staging, rollback, third-release pruning, integrity inventory, active-only fetches, retained-release restaging, and idempotent active-release verification |
 | Production offline | Exact active `ReleaseManifestV2` URLs, lengths, hashes, and integrity headers validate; with networking disabled, Tractor Field/Field Giant and Community Hall/Floor Rider reopen with production art |
-| Windows shortcut | Desktop `.lnk` targets hidden `wscript.exe` → `scripts/windows-launch.vbs` with the project working directory and custom icon. A fresh 2026-09-01 current-source launch reached release `c9d1bb05dc2740bc` on preferred port 5173; dashboard, `/host/qr.svg`, and game returned 200, both detected LAN URLs used port 5173, and exactly one gateway launch tree owned exactly one listener. Command-shell and Volta shim/runtime entries are one parent/child chain, not separate servers. |
-| Dependency audit | 0 known vulnerabilities after Vite 8.2.2 / Vitest 4.1.11 upgrade |
-| Soak | Current run: 301.0 seconds, 33 Mow/Vacuum cycles, 66 measured activity starts after warm-up, 0 errors, +0.9 MiB post-GC heap, max p95 8.34 ms, worst 11.14 ms, stable resources |
+| Windows shortcut | On 2026-11-16 the Desktop `.lnk` was reinstalled and exercised from current source: it targets hidden `wscript.exe` → `scripts/windows-launch.vbs`, uses the project working directory and icon, reached release `792df208d2a74e02`, returned 200 for the game, host dashboard, and QR, and owned exactly one listener on port 5173. The process was stopped and the listener cleared after the bounded check. Human double-click/firewall acceptance remains open. |
+| Dependency audit | `npm audit` reports 0 known vulnerabilities with Vite 8.3.5, Vitest 4.1.12, and `source-map-js` 1.2.2 |
+| Soak | Current run: 301.7 seconds, 33 Mow/Vacuum cycles, 66 measured activity starts after warm-up, 0 errors, +1.0 MiB post-GC heap, max p95 9.75 ms, worst 11.57 ms, stable resources |
 | Gameplay-scale visual inventory | `npm run test:visual` is configured to capture 54 scenes at 832×749. Generated captures are not retained in this checkout, so rerun it before citing fresh visual acceptance. |
 
 Playwright viewports:
@@ -58,7 +58,7 @@ Mow -> held moving touch -> release -> Safe Home twice
 Vacuum -> held moving touch -> release -> Safe Home twice
 ```
 
-The current animated run lasted 301.0 seconds after a real two-activity warm-up. It completed 33 measured cycles / 66 activity starts; every activity moved, transformed its surface, and gently stopped after release. Post-GC heap stayed between 8.0 and 9.0 MiB (+0.9 MiB), maximum p95 frame time was 8.34 ms, worst frame was 11.14 ms, and per-activity camera/texture/listener counts were stable. Console/page errors: 0. The harness uses the game page's monotonic clock, bounded scene waits, explicit budgets, and unconditional browser cleanup/reporting.
+The current animated run lasted 301.7 seconds after a real two-activity warm-up. It completed 33 measured cycles / 66 activity starts; every activity moved, transformed its surface, and gently stopped after release. Post-GC heap stayed between 8.0 and 9.0 MiB (+1.0 MiB), maximum p95 frame time was 9.75 ms, worst frame was 11.57 ms, and per-activity camera/texture/listener counts were stable. Console/page errors: 0. The harness uses the game page's monotonic clock, bounded scene waits, explicit budgets, and unconditional browser cleanup/reporting.
 
 ## Evidence intentionally rejected
 

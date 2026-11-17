@@ -1,6 +1,6 @@
 # Current handoff
 
-Updated: 2026-09-01
+Updated: 2026-11-16
 Branch: `main` only  
 Remote: `https://github.com/lukifer23/mowerboy.git`
 
@@ -30,9 +30,11 @@ The repository was intentionally rewritten to a sanitized root before this hando
 
 Exact suite counts, release ID/size, soak metrics, host evidence, and remaining gaps are canonical in [`QA.md`](QA.md). Keep volatile evidence there so the handoff, roadmap, and QA ledger cannot drift independently.
 
-The local automated release baseline and its committed remote CI run are green; exact evidence remains canonical in [`QA.md`](QA.md). Physical Fold/iPad, assistive-technology, controlled-listening, human Windows shortcut/firewall, macOS host, parent, and child acceptance remain separate external gates. Do not write “perfect” or “release-ready” until those gates pass.
+Current automated evidence and the last committed remote CI run are recorded separately in [`QA.md`](QA.md). Run the full verification chain again after any hardening patch rather than carrying an older green result forward. Physical Fold/iPad, assistive-technology, controlled-listening, human Windows shortcut/firewall, macOS host, parent, and child acceptance remain separate external gates. Do not write “perfect” or “release-ready” until those gates pass.
 
 ## Resume
+
+Use Node.js `^20.19.0` or `>=22.12.0`, matching `package.json` and the parent runbook.
 
 ```bash
 git clone https://github.com/lukifer23/mowerboy.git

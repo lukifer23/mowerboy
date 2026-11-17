@@ -4,8 +4,12 @@ import { createServer } from "node:net";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { npmChildEnv } from "./npm-child-env.mjs";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const sanitizedNpmEnv = npmChildEnv({ PATH: "kept", npm_config_allow_scripts: "@example/tool", NPM_CONFIG_ALLOW_SCRIPTS: "@example/other" });
+assert(sanitizedNpmEnv.PATH === "kept", "npm child environment did not preserve unrelated variables");
+assert(!Object.keys(sanitizedNpmEnv).some((key) => key.toLowerCase() === "npm_config_allow_scripts"), "npm child environment retained project-scoped allow-scripts");
 const port = await availablePort();
 const origin = `http://127.0.0.1:${port}`;
 const child = spawn(process.execPath, [resolve(root, "scripts/gateway.mjs")], {

@@ -5,12 +5,13 @@ import { audio } from "../systems/AudioEngine";
 import { bigButton, labelText } from "../ui/BigButton";
 import { bindSceneResize, getViewport } from "../systems/Viewport";
 import { isFullscreen, toggleFullscreen } from "../systems/Fullscreen";
-import { clearSceneAccessibleControls, registerAccessibleControl, setAccessibleLabel } from "../systems/Accessibility";
+import { clearSceneAccessibleControls, registerAccessibleControl, registerAccessibleSlider } from "../systems/Accessibility";
 
 export class SettingsScene extends Phaser.Scene {
   private layer?: Phaser.GameObjects.Container;
   private scroll = 0;
   private minScroll = 0;
+  private moreHint?: Phaser.GameObjects.Text;
 
   constructor() {
     super("settings");
@@ -23,12 +24,12 @@ export class SettingsScene extends Phaser.Scene {
     this.input.on("pointermove", (p: Phaser.Input.Pointer) => {
       if (!p.isDown || !this.layer || p.y < 96) return;
       this.scroll = Phaser.Math.Clamp(this.scroll + p.y - p.prevPosition.y, this.minScroll, 0);
-      this.layer.y = this.scroll;
+      this.applyScroll();
     });
     this.input.on("wheel", (_p: Phaser.Input.Pointer, _g: unknown, _dx: number, dy: number) => {
       if (!this.layer) return;
       this.scroll = Phaser.Math.Clamp(this.scroll - dy * 0.7, this.minScroll, 0);
-      this.layer.y = this.scroll;
+      this.applyScroll();
     });
   }
 
@@ -36,6 +37,7 @@ export class SettingsScene extends Phaser.Scene {
     const previousScroll = this.scroll;
     clearSceneAccessibleControls(this);
     this.children.removeAll(true);
+    this.moreHint = undefined;
     const v = getViewport(this);
     const w = v.width;
     const s = save();
@@ -115,9 +117,10 @@ export class SettingsScene extends Phaser.Scene {
       const x = left + colW / 2 + col * (colW + gap);
       const ty = y + row * 82;
       const r = this.add.rectangle(x, ty, colW, 70, item.on ? 0x81c784 : 0x546e7a).setStrokeStyle(3, 0xf4f1de).setInteractive();
-      const check = this.add.text(x - colW * 0.34, ty, item.on ? "✓" : "—", { fontFamily: "system-ui", fontSize: "28px", color: "#102418", fontStyle: "bold" }).setOrigin(0.5);
-      const label = this.add.text(x + 5, ty - 9, item.label, { fontFamily: "system-ui", fontSize: `${v.compact ? 15 : 18}px`, color: "#102418", fontStyle: "bold", align: "center", wordWrap: { width: colW * 0.66 } }).setOrigin(0.5);
-      const state = this.add.text(x + 5, ty + 17, item.on ? COPY.on : COPY.off, { fontFamily: "system-ui", fontSize: "14px", color: "#102418", fontStyle: "bold" }).setOrigin(.5);
+      const textColor = item.on ? "#102418" : "#ffffff";
+      const check = this.add.text(x - colW * 0.34, ty, item.on ? "✓" : "—", { fontFamily: "system-ui", fontSize: "28px", color: textColor, fontStyle: "bold" }).setOrigin(0.5);
+      const label = this.add.text(x + 5, ty - 9, item.label, { fontFamily: "system-ui", fontSize: `${v.compact ? 15 : 18}px`, color: textColor, fontStyle: "bold", align: "center", wordWrap: { width: colW * 0.66 } }).setOrigin(0.5);
+      const state = this.add.text(x + 5, ty + 17, item.on ? COPY.on : COPY.off, { fontFamily: "system-ui", fontSize: "14px", color: textColor, fontStyle: "bold" }).setOrigin(.5);
       r.on("pointerup", () => { item.click(); this.redraw(false); });
       registerAccessibleControl(this, r, `${item.label}, ${item.on ? COPY.on : COPY.off}`, () => { item.click(); this.redraw(false); });
       this.layer!.add([r, check, label, state]);
@@ -125,14 +128,14 @@ export class SettingsScene extends Phaser.Scene {
     y += Math.ceil(toggles.length / 2) * 82 + 20 + v.safe.bottom;
     this.minScroll = Math.min(0, v.height - y);
     this.scroll = Phaser.Math.Clamp(this.scroll, this.minScroll, 0);
-    this.layer.y = this.scroll;
-    if (this.minScroll < 0 && this.scroll > this.minScroll + 8) {
-      const hint = this.add.text(w / 2, v.height - v.safe.bottom - 18, `⌄  ${COPY.moreBelow}`, {
+    if (this.minScroll < 0) {
+      this.moreHint = this.add.text(w / 2, v.height - v.safe.bottom - 18, `⌄  ${COPY.moreBelow}`, {
         fontFamily: "system-ui", fontSize: "15px", color: "#fff59d", fontStyle: "bold",
         backgroundColor: "#16351c", padding: { x: 12, y: 5 },
       }).setOrigin(.5, 1).setDepth(60);
-      hint.setAlpha(.94);
+      this.moreHint.setAlpha(.94);
     }
+    this.applyScroll();
   }
 
   private sectionLabel(x: number, y: number, text: string): void {
@@ -148,21 +151,20 @@ export class SettingsScene extends Phaser.Scene {
     const bar = this.add.rectangle(trackX, y, trackW, 40, 0x102418).setStrokeStyle(3, 0xf4f1de).setInteractive();
     const fill = this.add.rectangle(trackX - trackW / 2, y, trackW * value, 30, 0x81c784).setOrigin(0, 0.5);
     const knob = this.add.circle(trackX - trackW / 2 + trackW * value, y, 21, 0xf4f1de).setStrokeStyle(4, 0x2e7d32);
-    const update = (p: Phaser.Input.Pointer) => {
-      const next = Phaser.Math.Clamp((p.x - (trackX - trackW / 2)) / trackW, 0, 1);
+    const render = (next: number) => {
       fill.width = trackW * next;
       knob.x = trackX - trackW / 2 + trackW * next;
       onChange(next);
     };
+    const update = (p: Phaser.Input.Pointer) => render(Phaser.Math.Clamp((p.x - (trackX - trackW / 2)) / trackW, 0, 1));
     bar.on("pointerdown", update);
     bar.on("pointermove", (p: Phaser.Input.Pointer) => { if (p.isDown) update(p); });
-    registerAccessibleControl(this, bar, `${labelTextValue}, ${Math.round(value * 100)} percent`, () => {
-      const next = value >= .95 ? 0 : Math.min(1, value + .1);
-      fill.width = trackW * next;
-      knob.x = trackX - trackW / 2 + trackW * next;
-      onChange(next);
-      setAccessibleLabel(bar, `${labelTextValue}, ${Math.round(next * 100)} percent`);
-    });
+    registerAccessibleSlider(this, bar, labelTextValue, value, render);
     this.layer!.add([label, bar, fill, knob]);
+  }
+
+  private applyScroll(): void {
+    if (this.layer) this.layer.y = this.scroll;
+    this.moreHint?.setVisible(this.scroll > this.minScroll + 8);
   }
 }

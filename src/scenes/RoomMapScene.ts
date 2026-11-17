@@ -46,7 +46,7 @@ export class RoomMapScene extends Phaser.Scene {
     this.scroll = 0;
     labelText(this, w / 2, v.safe.top + 46, COPY.rooms, v.compact ? 34 : 42);
     bigButton(this, v.safe.left + 54, v.safe.top + 48, "icon-home", COPY.home, () => this.scene.start("title"), 80);
-    bigButton(this, w - v.safe.right - 58, v.safe.top + 48, "icon-garage", COPY.vacuums, () => this.scene.start("vacuum-garage"), 80);
+    bigButton(this, w - v.safe.right - 58, v.safe.top + 48, "icon-vacuum", COPY.vacuums, () => this.scene.start("vacuum-garage"), 80);
     const done = ROOMS.filter((room) => save().cleanedRooms.includes(room.id)).length;
     if (!v.compact) {
       this.add.text(w - v.safe.right - 145, v.safe.top + 48, `${done}/${ROOMS.length} ✓`, {

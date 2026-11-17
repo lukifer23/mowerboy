@@ -67,6 +67,7 @@ export class ActivityOverlays {
     const tip = this.scene.add.circle(0, 0, 12, 0xffd6b5).setStrokeStyle(4, 0x5d4037);
     let advance = () => {};
     const next = bigButton(this.scene, 0, 0, "icon-play", COPY.play, () => advance(), 96);
+    announce(steps[0] ?? "");
     advance = () => {
       index += 1;
       if (index >= steps.length) {
@@ -75,6 +76,7 @@ export class ActivityOverlays {
         return;
       }
       msg.setText(steps[index]);
+      announce(steps[index]);
     };
     bg.on("pointerup", advance);
     layer.add([bg, trail, finger, tip, msg, next]);
